@@ -19,6 +19,9 @@ namespace CSharpAgent
         internal const uint DeviceGone = 69;
         internal const uint DirectoryNotEmpty = 88;
         internal const uint IsDirectory = 89;
+        // STATUS_FILE_IS_A_DIRECTORY: not a cause of itself - a read or a write onto a
+        // directory is an open failure; DeleteFile alone answers it as IsDirectory
+        internal const uint StatusFileIsDirectory = 0xC00000BA;
 
         // The cause an NTSTATUS names, or the failure site's own code when it names none.
         internal static uint CauseOf(uint status, uint site)
@@ -49,8 +52,6 @@ namespace CSharpAgent
                     return PathTooLong;
                 case 0xC0000101:  // STATUS_DIRECTORY_NOT_EMPTY
                     return DirectoryNotEmpty;
-                case 0xC00000BA:  // STATUS_FILE_IS_A_DIRECTORY
-                    return IsDirectory;
                 default:
                     return site;
             }

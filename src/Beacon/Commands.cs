@@ -513,13 +513,16 @@ namespace CSharpAgent
                 body = new byte[0];
                 return 0;
             }
-            // a link to a directory is opened as the reparse point but refused as a file:
-            // it is taken in the directory's shape, still as the link
-            if (FsErrorCode.CauseOf(status, FsErrorCode.DeleteFailed) == FsErrorCode.IsDirectory && Directory.IsLink(path)
-                && Directory.Delete(path, out status))
+            // a directory is refused unread - it has its own command; a link to one is opened as
+            // the reparse point but refused as a file, and is taken in the directory's shape
+            if (status == FsErrorCode.StatusFileIsDirectory)
             {
-                body = new byte[0];
-                return 0;
+                if (Directory.IsLink(path) && Directory.Delete(path, out status))
+                {
+                    body = new byte[0];
+                    return 0;
+                }
+                return Refuse(FsErrorCode.IsDirectory, "0x10 DeleteFile", out body);
             }
             return Refuse(FsErrorCode.CauseOf(status, FsErrorCode.DeleteFailed), "0x10 DeleteFile", out body);
         }
